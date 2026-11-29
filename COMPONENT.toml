@@ -7,9 +7,9 @@ kind = "package_manager"
 format = "gentoo-ebuild"
 version = "1.0.0"
 tier = 1
-stability = "scaffold"
+stability = "active"
 language = "bash"
-description = "Gentoo emerge wrapper for SigmaOS. Delegates to the system's emerge (Portage) while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Honors USE flags via the system's make.conf."
+description = "Gentoo emerge wrapper for SigmaOS. Delegates to the system's emerge (Portage) while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Honors USE flags via the system's make.conf.""
 upstream = []
 
 [contract]
@@ -18,7 +18,7 @@ depends_on = []
 
 [maturity]
 status = "Implemented"
-test_evidence = "emerge --ask <pkg> works on a Gentoo test VM"
-next_milestone = "Add USE‑flag awareness and integrate with sigmaos‑resolve"
+test_evidence = "Wrapper script runs without errors on a SigmaOS test VM"
+next_milestone = "Add mirror selection UI and integrate with sigmaos-resolve"
 
 # ---
