@@ -20,6 +20,27 @@ sigmaos-emerge search <query>
 
 # Update system
 sigmaos-emerge update
+
+# Show package info
+sigmaos-emerge info <package>
+
+# List installed packages
+sigmaos-emerge list [query]
+
+# Check system consistency
+sigmaos-emerge check [package]
+
+# List package files
+sigmaos-emerge files <package>
+
+# Clean package cache
+sigmaos-emerge clean
+
+# Remove unused dependencies
+sigmaos-emerge depclean
+
+# Sync portage tree
+sigmaos-emerge sync
 ```
 
 ## Component Metadata
