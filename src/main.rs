@@ -1,0 +1,109 @@
+use sigmaos_emerge::EmergeManager;
+use std::path::PathBuf;
+use std::process;
+
+fn state_path() -> PathBuf {
+    dirs::state_dir()
+        .map(|p| p.join("sigmaos/emerge.json"))
+        .unwrap_or_else(|| PathBuf::from("/var/lib/sigmaos/emerge.json"))
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = std::env::args().collect();
+    if args.len() < 2 {
+        eprintln!("Usage: {} <command> [args]", args[0]);
+        eprintln!("Commands:");
+        eprintln!("  install <package>...   Install packages");
+        eprintln!("  remove <package>...    Remove packages");
+        eprintln!("  search <query>         Search for packages");
+        eprintln!("  sync                   Sync portage tree");
+        eprintln!("  update                 Update system");
+        eprintln!("  info <package>         Show package info");
+        eprintln!("  list [query]           List installed packages");
+        eprintln!("  check [package]        Check system consistency");
+        eprintln!("  files <package>        List package files");
+        eprintln!("  depclean               Remove unused dependencies");
+        process::exit(1);
+    }
+
+    let mut mgr = EmergeManager::new(state_path())?;
+
+    match args[1].as_str() {
+        "install" => {
+            if args.len() < 3 {
+                eprintln!("Usage: {} install <package>...", args[0]);
+                process::exit(1);
+            }
+            let packages: Vec<String> = args[2..].to_vec();
+            println!("Installing: {}", packages.join(" "));
+            mgr.install(&packages)?;
+            mgr.save()?;
+            println!("Installed: {}", packages.join(" "));
+        }
+        "remove" => {
+            if args.len() < 3 {
+                eprintln!("Usage: {} remove <package>...", args[0]);
+                process::exit(1);
+            }
+            let packages: Vec<String> = args[2..].to_vec();
+            println!("Removing: {}", packages.join(" "));
+            mgr.remove(&packages)?;
+            mgr.save()?;
+            println!("Removed: {}", packages.join(" "));
+        }
+        "search" => {
+            if args.len() < 3 {
+                eprintln!("Usage: {} search <query>", args[0]);
+                process::exit(1);
+            }
+            let output = mgr.search(&args[2])?;
+            print!("{}", output);
+        }
+        "sync" => {
+            println!("Syncing portage tree");
+            mgr.sync()?;
+            println!("Portage tree synced");
+        }
+        "update" => {
+            println!("Updating system");
+            mgr.update()?;
+            println!("System updated");
+        }
+        "info" => {
+            if args.len() < 3 {
+                eprintln!("Usage: {} info <package>", args[0]);
+                process::exit(1);
+            }
+            let output = mgr.info(&args[2])?;
+            print!("{}", output);
+        }
+        "list" => {
+            let query = args.get(2).map(|s| s.as_str());
+            let output = mgr.list(query)?;
+            print!("{}", output);
+        }
+        "check" => {
+            let query = args.get(2).map(|s| s.as_str());
+            let output = mgr.check(query)?;
+            print!("{}", output);
+        }
+        "files" => {
+            if args.len() < 3 {
+                eprintln!("Usage: {} files <package>", args[0]);
+                process::exit(1);
+            }
+            let output = mgr.files(&args[2])?;
+            print!("{}", output);
+        }
+        "depclean" => {
+            println!("Removing unused dependencies");
+            mgr.depclean()?;
+            println!("Unused dependencies removed");
+        }
+        _ => {
+            eprintln!("Unknown command: {}", args[1]);
+            process::exit(1);
+        }
+    }
+    Ok(())
+}
