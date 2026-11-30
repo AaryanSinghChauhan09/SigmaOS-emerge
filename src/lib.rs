@@ -66,7 +66,10 @@ impl EmergeManager {
             }
         }
 
-        Ok(Self { packages, state_path })
+        Ok(Self {
+            packages,
+            state_path,
+        })
     }
 
     /// Persists state to disk.
@@ -87,9 +90,7 @@ impl EmergeManager {
 
     /// Checks if emerge is available.
     pub fn check_emerge_available(&self) -> Result<(), EmergeError> {
-        let result = Command::new("which")
-            .arg("emerge")
-            .output()?;
+        let result = Command::new("which").arg("emerge").output()?;
         if !result.status.success() {
             return Err(EmergeError::EmergeNotFound);
         }
@@ -104,16 +105,22 @@ impl EmergeManager {
             .args(packages)
             .output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("emerge install failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "emerge install failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         for pkg in packages {
-            self.packages.insert(pkg.clone(), Package {
-                name: pkg.clone(),
-                version: None,
-                slot: None,
-                installed: true,
-                installed_at: Some(Utc::now()),
-            });
+            self.packages.insert(
+                pkg.clone(),
+                Package {
+                    name: pkg.clone(),
+                    version: None,
+                    slot: None,
+                    installed: true,
+                    installed_at: Some(Utc::now()),
+                },
+            );
         }
         Ok(())
     }
@@ -127,7 +134,10 @@ impl EmergeManager {
             .args(packages)
             .output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("emerge remove failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "emerge remove failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         for pkg in packages {
             if let Some(mut p) = self.packages.get_mut(pkg) {
@@ -141,11 +151,12 @@ impl EmergeManager {
     /// Syncs portage tree.
     pub fn sync(&self) -> Result<(), EmergeError> {
         self.check_emerge_available()?;
-        let result = Command::new("emerge")
-            .arg("--sync")
-            .output()?;
+        let result = Command::new("emerge").arg("--sync").output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("emerge sync failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "emerge sync failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         Ok(())
     }
@@ -161,7 +172,10 @@ impl EmergeManager {
             .arg("@world")
             .output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("emerge update failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "emerge update failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         Ok(())
     }
@@ -169,12 +183,12 @@ impl EmergeManager {
     /// Searches for packages.
     pub fn search(&self, query: &str) -> Result<String, EmergeError> {
         self.check_emerge_available()?;
-        let result = Command::new("emerge")
-            .arg("--search")
-            .arg(query)
-            .output()?;
+        let result = Command::new("emerge").arg("--search").arg(query).output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("emerge search failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "emerge search failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -182,12 +196,12 @@ impl EmergeManager {
     /// Shows package info.
     pub fn info(&self, package: &str) -> Result<String, EmergeError> {
         self.check_emerge_available()?;
-        let result = Command::new("emerge")
-            .arg("--info")
-            .arg(package)
-            .output()?;
+        let result = Command::new("emerge").arg("--info").arg(package).output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("emerge info failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "emerge info failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -195,12 +209,12 @@ impl EmergeManager {
     /// Lists installed packages.
     pub fn list(&self, query: Option<&str>) -> Result<String, EmergeError> {
         self.check_emerge_available()?;
-        let result = Command::new("qlist")
-            .arg("-I")
-            .args(query)
-            .output()?;
+        let result = Command::new("qlist").arg("-I").args(query).output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("qlist failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "qlist failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -208,12 +222,12 @@ impl EmergeManager {
     /// Lists files in a package.
     pub fn files(&self, package: &str) -> Result<String, EmergeError> {
         self.check_emerge_available()?;
-        let result = Command::new("qlist")
-            .arg("-L")
-            .arg(package)
-            .output()?;
+        let result = Command::new("qlist").arg("-L").arg(package).output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("qlist -L failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "qlist -L failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -226,7 +240,10 @@ impl EmergeManager {
             .arg("--ask")
             .output()?;
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("emerge depclean failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "emerge depclean failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         Ok(())
     }
@@ -240,7 +257,10 @@ impl EmergeManager {
             Command::new("emerge").arg("--check").output()?
         };
         if !result.status.success() {
-            return Err(EmergeError::CommandFailed(format!("check failed: {}", String::from_utf8_lossy(&result.stderr))));
+            return Err(EmergeError::CommandFailed(format!(
+                "check failed: {}",
+                String::from_utf8_lossy(&result.stderr)
+            )));
         }
         Ok(String::from_utf8_lossy(&result.stdout).to_string())
     }
@@ -287,13 +307,16 @@ mod tests {
         let temp_dir = tempdir().unwrap();
         let path = temp_dir.path().join("emerge.json");
         let mut mgr = EmergeManager::new(path.clone()).unwrap();
-        mgr.packages.insert("test".to_string(), Package {
-            name: "test".to_string(),
-            version: None,
-            slot: None,
-            installed: true,
-            installed_at: Some(Utc::now()),
-        });
+        mgr.packages.insert(
+            "test".to_string(),
+            Package {
+                name: "test".to_string(),
+                version: None,
+                slot: None,
+                installed: true,
+                installed_at: Some(Utc::now()),
+            },
+        );
         mgr.save().unwrap();
 
         let loaded = EmergeManager::new(path).unwrap();
@@ -305,13 +328,16 @@ mod tests {
         let temp_dir = tempdir().unwrap();
         let path = temp_dir.path().join("emerge.json");
         let mut mgr = EmergeManager::new(path).unwrap();
-        mgr.packages.insert("test".to_string(), Package {
-            name: "test".to_string(),
-            version: None,
-            slot: None,
-            installed: true,
-            installed_at: Some(Utc::now()),
-        });
+        mgr.packages.insert(
+            "test".to_string(),
+            Package {
+                name: "test".to_string(),
+                version: None,
+                slot: None,
+                installed: true,
+                installed_at: Some(Utc::now()),
+            },
+        );
 
         mgr.packages.get_mut("test").unwrap().installed = false;
         assert!(!mgr.packages.get("test").unwrap().installed);
@@ -358,13 +384,16 @@ mod tests {
         let temp_dir = tempdir().unwrap();
         let path = temp_dir.path().join("emerge.json");
         let mut mgr = EmergeManager::new(path).unwrap();
-        mgr.packages.insert("test".to_string(), Package {
-            name: "test".to_string(),
-            version: None,
-            slot: None,
-            installed: true,
-            installed_at: Some(Utc::now()),
-        });
+        mgr.packages.insert(
+            "test".to_string(),
+            Package {
+                name: "test".to_string(),
+                version: None,
+                slot: None,
+                installed: true,
+                installed_at: Some(Utc::now()),
+            },
+        );
 
         assert!(mgr.get_package("test").is_some());
         assert!(mgr.get_package("nonexistent").is_none());
@@ -375,20 +404,26 @@ mod tests {
         let temp_dir = tempdir().unwrap();
         let path = temp_dir.path().join("emerge.json");
         let mut mgr = EmergeManager::new(path).unwrap();
-        mgr.packages.insert("test1".to_string(), Package {
-            name: "test1".to_string(),
-            version: None,
-            slot: None,
-            installed: true,
-            installed_at: Some(Utc::now()),
-        });
-        mgr.packages.insert("test2".to_string(), Package {
-            name: "test2".to_string(),
-            version: None,
-            slot: None,
-            installed: true,
-            installed_at: Some(Utc::now()),
-        });
+        mgr.packages.insert(
+            "test1".to_string(),
+            Package {
+                name: "test1".to_string(),
+                version: None,
+                slot: None,
+                installed: true,
+                installed_at: Some(Utc::now()),
+            },
+        );
+        mgr.packages.insert(
+            "test2".to_string(),
+            Package {
+                name: "test2".to_string(),
+                version: None,
+                slot: None,
+                installed: true,
+                installed_at: Some(Utc::now()),
+            },
+        );
 
         let tracked = mgr.list_tracked();
         assert_eq!(tracked.len(), 2);
