@@ -140,7 +140,7 @@ impl EmergeManager {
             )));
         }
         for pkg in packages {
-            if let Some(mut p) = self.packages.get_mut(pkg) {
+            if let Some(p) = self.packages.get_mut(pkg) {
                 p.installed = false;
                 p.installed_at = None;
             }
