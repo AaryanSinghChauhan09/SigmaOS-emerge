@@ -33,10 +33,7 @@ sigmaos-emerge check [package]
 # List package files
 sigmaos-emerge files <package>
 
-# Clean package cache
-sigmaos-emerge clean
-
-# Remove unused dependencies
+# Prune unused dependencies
 sigmaos-emerge depclean
 
 # Sync portage tree
