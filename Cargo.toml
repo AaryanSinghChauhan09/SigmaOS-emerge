@@ -3,7 +3,7 @@ name = "sigmaos_emerge"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: Emerge package manager wrapper"
+description = "Gentoo emerge wrapper for SigmaOS. Delegates to the system's emerge (Portage) while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Honors USE flags via the system's make.conf."
 
 [lib]
 name = "sigmaos_emerge"
