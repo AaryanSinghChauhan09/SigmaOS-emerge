@@ -4,7 +4,7 @@ Gentoo emerge wrapper for SigmaOS. Delegates to the system's emerge (Portage) wh
 
 ## Overview
 
-`SigmaOS-emerge` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-emerge` — Gentoo emerge wrapper for SigmaOS. Delegates to the system's emerge (Portage) while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Honors USE flags via the system's make.conf. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
