@@ -3,7 +3,7 @@
 # ---
 
 [component]
-name = "sigmaos-emerge"
+name = "SigmaOS-emerge"
 kind = "package_manager"
 version = "0.1.0"
 format = "gentoo-ebuild"
