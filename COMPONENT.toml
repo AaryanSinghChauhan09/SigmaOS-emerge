@@ -8,6 +8,7 @@ kind = "package_manager"
 version = "0.1.0"
 format = "gentoo-ebuild"
 id = "sigmaos-emerge"
+language = "rust"
 license = "GPL-3.0-or-later"
 description = "Gentoo emerge wrapper for SigmaOS. Delegates to the system's emerge (Portage) while tracking installs in the SigmaOS solver DB. Supports install, remove, and search actions. Honors USE flags via the system's make.conf."
 
